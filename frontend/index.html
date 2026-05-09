@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Direct-SOAR | Command Center</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+<body>
+
+    <header class="soc-header">
+        <div class="brand">DIRECT-SOAR // C2 HUB</div>
+        <div class="system-stats">
+            <div class="stat-item">CPU: <span id="cpu-load" class="stat-value">0%</span></div>
+            <div class="stat-item">RAM: <span id="mem-load" class="stat-value">0%</span></div>
+            <div class="stat-item">LINK: <span id="conn-status" class="status-dot"></span></div>
+        </div>
+        <nav class="soc-tabs">
+            <button onclick="switchTab('live')" id="tab-live" class="active">LIVE OPERATIONS</button>
+            <button onclick="switchTab('history')" id="tab-history">INCIDENT ARCHIVE</button>
+        </nav>
+    </header>
+
+    <main id="view-live">
+        <div class="overview-board">
+            <div class="kpi-column">
+                <div class="kpi-card"><div class="kpi-label">TOTAL EVENTS</div><div class="kpi-value" id="kpi-total">0</div></div>
+                <div class="kpi-card"><div class="kpi-label">AFFECTED ASSETS</div><div class="kpi-value" id="kpi-assets" style="color: var(--warning);">0</div></div>
+            </div>
+            <div class="chart-container"><canvas id="severityChart"></canvas></div>
+            <div class="chart-container"><canvas id="categoryChart"></canvas></div>
+            <div class="chart-container"><canvas id="deviceChart"></canvas></div>
+        </div>
+
+        <div class="view-switcher">
+            <button id="btn-device" class="active" onclick="setPivot('device')">GROUP BY ASSET</button>
+            <button id="btn-category" onclick="setPivot('category')">GROUP BY MITRE TACTIC</button>
+        </div>
+        <div id="dashboard-grid" class="modern-grid"></div>
+    </main>
+
+    <main id="view-history" style="display: none;">
+        <div class="history-controls">
+            <select id="filter-mitigation" onchange="renderHistory()">
+                <option value="all">All Mitigations</option>
+                <option value="AI">AI Autonomous</option>
+                <option value="Human">Human Operator</option>
+                <option value="Dismissed">Dismissed (No Action)</option>
+            </select>
+        </div>
+        <div class="history-table-wrapper">
+            <table class="history-table">
+                <thead><tr><th>TIMESTAMP</th><th>THREAT CATEGORY</th><th>TARGET ASSET</th><th>MITIGATED BY</th><th>ACTION</th></tr></thead>
+                <tbody id="history-body"></tbody>
+            </table>
+        </div>
+    </main>
+
+    <div id="mitre-modal" class="modal">
+        <div class="modal-content mitre-modal-content">
+            <div class="mitre-tree-panel">
+                <h3 style="color:var(--text-main); margin-top:0; border-bottom:1px solid var(--border-color); padding-bottom:10px;">ATT&CK Path Visualization</h3>
+                <div id="mitre-tree-container" class="node-path">
+                    </div>
+            </div>
+            
+            <div class="mitre-action-panel">
+                <h3 style="color:var(--accent-neon); margin-top:0; border-bottom:1px solid var(--border-color); padding-bottom:10px;">Threat Intel & Response</h3>
+                
+                <div id="selected-node-info" style="margin-bottom:20px; font-family:monospace; color:var(--text-muted); background:#010409; padding:15px; border-radius:4px; border:1px solid var(--border-color);">
+                    </div>
+
+                <div id="ai-results-container">
+                    <button class="action-btn" id="run-triage-btn" onclick="triggerAI()" style="background:var(--accent-neon); color:black; width:100%; padding:15px; font-size:1.1rem;">⚡ Consult Phi-3 & Llama for Playbook</button>
+                </div>
+                
+                <button onclick="closeModal()" class="close-btn" style="margin-top:auto;">Close Map</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="report-modal" class="modal"><div class="modal-content" id="report-content"></div></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
