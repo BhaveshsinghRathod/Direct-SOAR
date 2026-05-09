@@ -1,4 +1,3 @@
-````md
 # Direct-SOAR: Multi-Agent AI Command Center
 
 ## Overview
@@ -240,4 +239,3 @@ This is a laboratory environment built for demonstration.
 The Qwen model generates executable Python/Bash code based on simulated threats.
 
 Review all AI-generated scripts in the "Human-in-the-Loop" gateway before approving any execution outside of a strictly controlled sandbox.
-````
